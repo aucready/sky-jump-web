@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1797867709|3413362';
+const CACHE_VERSION = '1797945520|3812942';
 /** @type {string} */
 const CACHE_PREFIX = '큐브 마을 하늘 점프-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -21,6 +21,8 @@ const CACHEABLE_FILES = ["index.wasm","index.pck"];
 const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES);
 
 self.addEventListener('install', (event) => {
+	// 새 빌드가 올라오면 기다리지 않고 바로 활성화 (아이폰에서 새로고침만으로 새 빌드를 받도록)
+	self.skipWaiting();
 	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CACHED_FILES)));
 });
 
@@ -102,8 +104,23 @@ self.addEventListener(
 		const isCacheable = FULL_CACHE.some((v) => v === local) || (base === referrer && base.endsWith(CACHED_FILES[0]));
 		if (isNavigate || isCacheable) {
 			event.respondWith((async () => {
-				// Try to use cache first
 				const cache = await caches.open(CACHE_NAME);
+				// 온라인이면 네트워크 먼저: 새 .html/.pck 가 바로 반영되고, 오프라인일 때만 캐시를 쓴다
+				try {
+					const fresh = await fetchAndCache(event, cache, isCacheable);
+					if (fresh && (fresh.ok || fresh.type === 'opaqueredirect')) {
+						return fresh;
+					}
+				} catch (e) {
+					// offline: fall back to cache below
+				}
+				if (isNavigate) {
+					const cachedPage = await cache.match(event.request);
+					if (cachedPage != null) {
+						return cachedPage;
+					}
+					return caches.match(OFFLINE_URL);
+				}
 				if (isNavigate) {
 					// Check if we have full cache during HTML page request.
 					/** @type {Response[]} */
