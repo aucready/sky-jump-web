@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 	<head>
 		<meta charset="utf-8">
-		<title>큐브 마을 하늘 점프</title>
+		<title>큐브 하늘 점프</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -89,18 +89,86 @@ body {
 	z-index: 1;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<link rel="manifest" href="index.manifest.json">
+		<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="shortcut icon" href="favicon.ico">
+<meta name="description" content="터치 한 번으로 구름 너머까지! 큐브 캐릭터와 함께 하늘 높이 뛰어오르는 점프 게임.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="큐브 하늘 점프">
+<meta property="og:description" content="터치 한 번으로 구름 너머까지!">
+<meta property="og:url" content="https://aucready.github.io/sky-jump-web/">
+<meta property="og:image" content="https://aucready.github.io/sky-jump-web/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="큐브 하늘 점프">
+<meta name="twitter:description" content="터치 한 번으로 구름 너머까지!">
+<meta name="twitter:image" content="https://aucready.github.io/sky-jump-web/og-image.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="하늘 점프">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f3f1ec">
+<meta name="theme-color" content="#3FB8F0">
 <style>
 html, body, #canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
 html, body { margin: 0; padding: 0; background: #f3f1ec; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+
+@font-face { font-family: 'DoHyeon'; src: url('DoHyeon-Regular.ttf') format('truetype'); font-display: swap; }
+#status {
+	background: radial-gradient(circle at 50% 38%, #FFF1B0 0%, #8CE0FF 42%, #3FB8F0 100%) !important;
+	background-color: #3FB8F0 !important;
+}
+#status-splash { display: none !important; }
+#load-brand {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 18px;
+	margin-bottom: 34px;
+	pointer-events: none;
+}
+#load-brand img {
+	width: min(34vw, 150px);
+	height: min(34vw, 150px);
+	border-radius: 24%;
+	border: 4px solid #1C1B22;
+	box-shadow: 0 8px 0 rgba(28, 27, 34, 0.28);
+	background: #3FB8F0;
+}
+#load-brand .load-title {
+	font-family: 'DoHyeon', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+	font-size: clamp(34px, 9vw, 56px);
+	line-height: 1.1;
+	color: #FFFFFF;
+	-webkit-text-stroke: 7px #1C1B22;
+	paint-order: stroke fill;
+	text-shadow: 0 6px 0 rgba(28, 27, 34, 0.35);
+	letter-spacing: 1px;
+}
+#status-progress {
+	-webkit-appearance: none;
+	appearance: none;
+	position: relative !important;
+	bottom: auto !important;
+	left: auto !important;
+	right: auto !important;
+	width: min(64vw, 320px) !important;
+	height: 22px;
+	margin: 0 auto;
+	border: 4px solid #1C1B22;
+	border-radius: 999px;
+	background: #FFFFFF;
+	overflow: hidden;
+	box-shadow: 0 5px 0 rgba(28, 27, 34, 0.25);
+}
+#status-progress::-webkit-progress-bar { background: #FFFFFF; border-radius: 999px; }
+#status-progress::-webkit-progress-value { background: #FFC928; border-radius: 999px; }
+#status-progress::-moz-progress-bar { background: #FFC928; border-radius: 999px; }
+#status-progress:indeterminate { background: linear-gradient(90deg, #FFFFFF 0%, #FFC928 50%, #FFFFFF 100%); }
 </style>
 	</head>
 	<body>
@@ -114,13 +182,17 @@ html, body { margin: 0; padding: 0; background: #f3f1ec; overflow: hidden; -webk
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="load-brand">
+				<img src="icon-192.png" alt="">
+				<div class="load-title">큐브 하늘 점프</div>
+			</div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":81985780,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":84240428,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
