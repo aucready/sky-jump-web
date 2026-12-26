@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798179685|3819488-v15-3';
+const CACHE_VERSION = '1798179685|3819488-v15-4';
 /** @type {string} */
 const CACHE_PREFIX = '큐브 마을 하늘 점프-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
