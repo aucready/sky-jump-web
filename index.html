@@ -280,8 +280,28 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
+		let lastProgAt = Date.now();
+		let gotAnyBytes = false;
+		const stallTimer = setInterval(() => {
+			if (!initializing) { clearInterval(stallTimer); return; }
+			if (Date.now() - lastProgAt < 14000) return;
+			clearInterval(stallTimer);
+			try {
+				if (!gotAnyBytes && !sessionStorage.getItem('sj_auto_retry_v154')) {
+					sessionStorage.setItem('sj_auto_retry_v154', '1');
+					window.location.reload();
+					return;
+				}
+			} catch (e) {}
+			setStatusNotice('로딩이 지연되고 있어요. 화면을 터치하면 다시 불러옵니다.');
+			setStatusMode('notice');
+			statusOverlay.style.cursor = 'pointer';
+			statusOverlay.addEventListener('click', () => window.location.reload(), { once: true });
+		}, 2000);
 		engine.startGame({
 			'onProgress': function (current, total) {
+				lastProgAt = Date.now();
+				if (current > 0) gotAnyBytes = true;
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
@@ -291,8 +311,13 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
+			clearInterval(stallTimer);
+			try { sessionStorage.removeItem('sj_auto_retry_v154'); } catch (e) {}
 			setStatusMode('hidden');
-		}, displayFailureNotice);
+		}, (err) => {
+			clearInterval(stallTimer);
+			displayFailureNotice(err);
+		});
 	}
 }());
 		</script>
